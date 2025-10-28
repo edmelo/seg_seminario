@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ataques Adversariais em IA</title>
+    <style>
+        :root {
+          /* Primitive Color Tokens */
+          --color-white: rgba(255, 255, 255, 1);
+          --color-black: rgba(0, 0, 0, 1);
+          --color-cream-50: rgba(252, 252, 249, 1);
+          --color-cream-100: rgba(255, 255, 253, 1);
+          --color-gray-200: rgba(245, 245, 245, 1);
+          --color-gray-300: rgba(167, 169, 169, 1);
+          --color-gray-400: rgba(119, 124, 124, 1);
+          --color-slate-500: rgba(98, 108, 113, 1);
+          --color-brown-600: rgba(94, 82, 64, 1);
+          --color-charcoal-700: rgba(31, 33, 33, 1);
+          --color-charcoal-800: rgba(38, 40, 40, 1);
+          --color-slate-900: rgba(19, 52, 59, 1);
+          --color-teal-300: rgba(50, 184, 198, 1);
+          --color-teal-400: rgba(45, 166, 178, 1);
+          --color-teal-500: rgba(33, 128, 141, 1);
+          --color-teal-600: rgba(29, 116, 128, 1);
+          --color-teal-700: rgba(26, 104, 115, 1);
+          --color-teal-800: rgba(41, 150, 161, 1);
+          --color-red-400: rgba(255, 84, 89, 1);
+          --color-red-500: rgba(192, 21, 47, 1);
+          --color-orange-400: rgba(230, 129, 97, 1);
+          --color-orange-500: rgba(168, 75, 47, 1);
+        
+          /* RGB versions for opacity control */
+          --color-brown-600-rgb: 94, 82, 64;
+          --color-teal-500-rgb: 33, 128, 141;
+          --color-slate-900-rgb: 19, 52, 59;
+          --color-slate-500-rgb: 98, 108, 113;
+          --color-red-500-rgb: 192, 21, 47;
+          --color-red-400-rgb: 255, 84, 89;
+          --color-orange-500-rgb: 168, 75, 47;
+          --color-orange-400-rgb: 230, 129, 97;
+        
+          /* Background color tokens (Light Mode) */
+          --color-bg-1: rgba(59, 130, 246, 0.08); /* Light blue */
+          --color-bg-2: rgba(245, 158, 11, 0.08); /* Light yellow */
+          --color-bg-3: rgba(34, 197, 94, 0.08); /* Light green */
+          --color-bg-4: rgba(239, 68, 68, 0.08); /* Light red */
+          --color-bg-5: rgba(147, 51, 234, 0.08); /* Light purple */
+          --color-bg-6: rgba(249, 115, 22, 0.08); /* Light orange */
+          --color-bg-7: rgba(236, 72, 153, 0.08); /* Light pink */
+          --color-bg-8: rgba(6, 182, 212, 0.08); /* Light cyan */
+        
+          /* Semantic Color Tokens (Light Mode) */
+          --color-background: var(--color-cream-50);
+          --color-surface: var(--color-cream-100);
+          --color-text: var(--color-slate-900);
+          --color-text-secondary: var(--color-slate-500);
+          --color-primary: var(--color-teal-500);
+          --color-primary-hover: var(--color-teal-600);
+          --color-primary-active: var(--color-teal-700);
+          --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+          --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+          --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+          --color-btn-primary-text: var(--color-cream-50);
+          --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+          --color-error: var(--color-red-500);
+          --color-success: var(--color-teal-500);
+          --color-warning: var(--color-orange-500);
+          --color-info: var(--color-slate-500);
+          --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+          --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+        
+          /* Typography */
+          --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system,
+            BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo,
+            Monaco, Consolas, monospace;
+          --font-size-xs: 11px;
+          --font-size-sm: 12px;
+          --font-size-base: 14px;
+          --font-size-md: 14px;
+          --font-size-lg: 16px;
+          --font-size-xl: 18px;
+          --font-size-2xl: 20px;
+          --font-size-3xl: 24px;
+          --font-size-4xl: 30px;
+          --font-weight-normal: 400;
+          --font-weight-medium: 500;
+          --font-weight-semibold: 550;
+          --font-weight-bold: 600;
+          --line-height-tight: 1.2;
+          --line-height-normal: 1.5;
+          --letter-spacing-tight: -0.01em;
+        
+          /* Spacing */
+          --space-0: 0;
+          --space-1: 1px;
+          --space-2: 2px;
+          --space-4: 4px;
+          --space-6: 6px;
+          --space-8: 8px;
+          --space-10: 10px;
+          --space-12: 12px;
+          --space-16: 16px;
+          --space-20: 20px;
+          --space-24: 24px;
+          --space-32: 32px;
+        
+          /* Border Radius */
+          --radius-sm: 6px;
+          --radius-base: 8px;
+          --radius-md: 10px;
+          --radius-lg: 12px;
+          --radius-full: 9999px;
+        
+          /* Shadows */
+          --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+          --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+          --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+            0 2px 4px -1px rgba(0, 0, 0, 0.02);
+          --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04),
+            0 4px 6px -2px rgba(0, 0, 0, 0.02);
+          --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.03);
+        
+          /* Animation */
+          --duration-fast: 150ms;
+          --duration-normal: 250ms;
+          --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @font-face {
+          font-family: 'FKGroteskNeue';
+          src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2')
+            format('woff2');
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-family-base);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--color-text);
+        }
+        
+        .presentation-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .slide-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-32);
+        }
+        
+        .slide {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-32);
+            width: 100%;
+            max-width: 900px;
+            min-height: 600px;
+            display: none;
+            animation: slideIn var(--duration-normal) var(--ease-standard);
+            position: relative;
+        }
+        
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .slide h1 {
+            font-size: var(--font-size-4xl);
+            color: var(--color-primary);
+            margin-bottom: var(--space-24);
+            text-align: center;
+            font-weight: var(--font-weight-bold);
+        }
+        
+        .slide h2 {
+            font-size: var(--font-size-3xl);
+            color: var(--color-primary);
+            margin-bottom: var(--space-20);
+            font-weight: var(--font-weight-semibold);
+        }
+        
+        .slide h3 {
+            font-size: var(--font-size-2xl);
+            color: var(--color-text);
+            margin-bottom: var(--space-16);
+            font-weight: var(--font-weight-medium);
+        }
+        
+        .subtitle {
+            font-size: var(--font-size-xl);
+            color: var(--color-text-secondary);
+            text-align: center;
+            margin-bottom: var(--space-24);
+        }
+        
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .slide-image {
+            text-align: center;
+            margin: var(--space-24) 0;
+        }
+        
+        .slide-image img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: var(--radius-base);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-32);
+            align-items: center;
+        }
+        
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        li {
+            position: relative;
+            padding-left: var(--space-24);
+            margin-bottom: var(--space-12);
+            font-size: var(--font-size-lg);
+            line-height: var(--line-height-normal);
+        }
+        
+        li::before {
+            content: "●";
+            color: var(--color-primary);
+            position: absolute;
+            left: 0;
+            font-size: var(--font-size-xl);
+        }
+        
+        .attack-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-16);
+            margin-top: var(--space-20);
+        }
+        
+        .attack-card {
+            background: var(--color-bg-1);
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            border-left: 4px solid var(--color-primary);
+        }
+        
+        .attack-card h4 {
+            color: var(--color-primary);
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--space-8);
+        }
+        
+        .attack-card p {
+            font-size: var(--font-size-base);
+            color: var(--color-text-secondary);
+            margin-bottom: 0;
+        }
+        
+        .defense-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-16);
+            margin-top: var(--space-20);
+        }
+        
+        .defense-item {
+            background: var(--color-bg-3);
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            border: 1px solid var(--color-border);
+        }
+        
+        .defense-item h4 {
+            color: var(--color-success);
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--space-8);
+        }
+        
+        .recommendations {
+            background: var(--color-bg-2);
+            padding: var(--space-20);
+            border-radius: var(--radius-base);
+            border-left: 4px solid var(--color-warning);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-16) var(--space-32);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-button {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+            border: none;
+            padding: var(--space-8) var(--space-16);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            transition: all var(--duration-fast) var(--ease-standard);
+        }
+        
+        .nav-button:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-1px);
+        }
+        
+        .nav-button:disabled {
+            background: var(--color-gray-300);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .slide-counter {
+            background: rgba(255, 255, 255, 0.9);
+            padding: var(--space-8) var(--space-12);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text);
+        }
+        
+        .title-slide {
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .title-slide .subtitle {
+            font-size: var(--font-size-2xl);
+            margin-bottom: var(--space-32);
+        }
+        
+        .author-info {
+            margin-top: var(--space-32);
+            padding-top: var(--space-24);
+            border-top: 1px solid var(--color-border);
+            text-align: center;
+            color: var(--color-text-secondary);
+        }
+        
+        .highlight-box {
+            background: var(--color-bg-4);
+            padding: var(--space-20);
+            border-radius: var(--radius-base);
+            border-left: 4px solid var(--color-error);
+            margin: var(--space-16) 0;
+        }
+        
+        .highlight-box h4 {
+            color: var(--color-error);
+            margin-bottom: var(--space-12);
+        }
+        
+        .center-content {
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .large-text {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-primary);
+            margin-bottom: var(--space-32);
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide-container">
+            <!-- Slide 1: Título -->
+            <div class="slide active title-slide">
+                <div class="slide-content">
+                    <h1>Ataques Adversariais em IA</h1>
+                    <div class="subtitle">Ameaças a Sistemas baseados em Machine Learning</div>
+                    <div class="author-info">
+                        <p><strong>Ednaldo Batista de Melo</strong></p>
+                        <p>Seminário sobre Segurança em IA</p>
+                        <p>IFPE - Campus Paulista </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Agenda -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Roteiro</h2>
+                    <ul>
+                        <li>O que são Ataques Adversariais?</li>
+                        <li>Tipos de Ataques Adversariais</li>
+                        <li>Ataques de Evasão (FGSM e PGD)</li>
+                        <li>Envenenamento de Dados</li>
+                        <li>Impactos no E-commerce</li>
+                        <li>Exemplos Reais e Casos Práticos</li>
+                        <li>Estratégias de Defesa</li>
+                        <li>Treinamento Adversarial</li>
+                        <li>Desafios Atuais</li>
+                        <li>Recomendações Práticas</li>
+                        <li>Conclusões</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 3: O que são Ataques Adversariais? -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>O que são Ataques Adversariais?</h2>
+                    <div class="two-column">
+                        <div>
+                            <h3>Definição</h3>
+                            <p>Técnicas que exploram vulnerabilidades em modelos de IA através de pequenas perturbações nos dados de entrada, causando classificações incorretas.</p>
+                            
+                            <h3>Características</h3>
+                            <ul>
+                                <li>Modificações imperceptíveis aos humanos</li>
+                                <li>Causam erros significativos nos modelos</li>
+                                <li>Exploram a natureza estatística do aprendizado</li>
+                                <li>Podem ser transferíveis entre modelos</li>
+                            </ul>
+                        </div>
+                        <div class="slide-image">
+                            <img src="https://pplx-res.cloudinary.com/image/upload/v1755493049/pplx_project_search_images/8b6be1794a032104d1ba9f7289be02fc74c7d9b6.png" alt="Exemplo de ataque adversarial: panda classificado como gibão">
+                            <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--space-8);">Exemplo clássico: Panda → Gibão com 99,3% de confiança</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Tipos de Ataques Adversariais -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Tipos de Ataques Adversariais</h2>
+                    <div class="slide-image">
+                        <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/b27debbfe1ba59e4f82709a0a86ff17e/c9f5813d-7745-4dd2-8b91-b1cf1d7a08f8/3b46e4f8.png" alt="Tipos principais de ataques adversariais em IA">
+                    </div>
+                    <div class="attack-types">
+                        <div class="attack-card">
+                            <h4>Ataques de Evasão</h4>
+                            <p>Modificam dados durante inferência para enganar modelos</p>
+                        </div>
+                        <div class="attack-card">
+                            <h4>Envenenamento de Dados</h4>
+                            <p>Contaminam base de treinamento com dados maliciosos</p>
+                        </div>
+                        <div class="attack-card">
+                            <h4>Roubo de Modelo</h4>
+                            <p>Extraem informações através de queries ao modelo</p>
+                        </div>
+                        <div class="attack-card">
+                            <h4>Inferência de Associação</h4>
+                            <p>Determinam se dados específicos foram usados no treinamento</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Ataques de Evasão -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Ataques de Evasão</h2>
+                    <div class="two-column">
+                        <div>
+                            <h3>FGSM (Fast Gradient Sign Method)</h3>
+                            <ul>
+                                <li>Adiciona ruído na direção do gradiente</li>
+                                <li>Método rápido e eficiente</li>
+                                <li>Cria perturbações mínimas</li>
+                                <li>Amplamente usado em pesquisa</li>
+                            </ul>
+                            
+                            <h3>PGD (Projected Gradient Descent)</h3>
+                            <ul>
+                                <li>Versão iterativa do FGSM</li>
+                                <li>Mais poderoso que FGSM</li>
+                                <li>Projeta perturbações em espaço válido</li>
+                                <li>Considerado padrão-ouro para avaliação</li>
+                            </ul>
+                        </div>
+                        <div class="highlight-box">
+                            <h4>⚠️ Impacto Prático</h4>
+                            <p><strong>Exemplos Reais:</strong></p>
+                            <ul>
+                                <li>Confundir panda com gibão</li>
+                                <li>Burlar sistemas de reconhecimento facial</li>
+                                <li>Enganar detecção de objetos em carros autônomos</li>
+                                <li>Manipular classificadores de spam</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Envenenamento de Dados -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Envenenamento de Dados</h2>
+                    <div class="slide-content">
+                        <h3>Como Funciona</h3>
+                        <p>Atacantes inserem dados maliciosos durante o treinamento do modelo, comprometendo sua integridade desde a origem.</p>
+                        
+                        <div class="two-column">
+                            <div>
+                                <h3>Tipos de Envenenamento</h3>
+                                <ul>
+                                    <li><strong>Targeted:</strong> Visa comportamentos específicos</li>
+                                    <li><strong>Indiscriminado:</strong> Degrada performance geral</li>
+                                    <li><strong>Backdoor:</strong> Cria "portas dos fundos" no modelo</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3>Exemplos Práticos</h3>
+                                <ul>
+                                    <li>Rotular spam como email legítimo</li>
+                                    <li>Inserir dados incorretos em bases públicas</li>
+                                    <li>Contaminar datasets de imagens médicas</li>
+                                    <li>Manipular reviews de produtos</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="highlight-box">
+                            <h4>🎯 Problema Crítico</h4>
+                            <p>Diferente dos ataques de evasão, o envenenamento é <strong>permanente</strong> e difícil de detectar após o treinamento do modelo.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Impactos no E-commerce -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Impactos no E-commerce</h2>
+                    <div class="slide-image">
+                        <img src="https://pplx-res.cloudinary.com/image/upload/v1755366535/pplx_project_search_images/514478e4a8487ede185ccdace017be352123b234.png" alt="Tipos de fraude em e-commerce">
+                    </div>
+                    <div class="two-column">
+                        <div>
+                            <h3>Sistemas Vulneráveis</h3>
+                            <ul>
+                                <li>Detecção de fraude em transações</li>
+                                <li>Sistemas de recomendação</li>
+                                <li>Autenticação biométrica</li>
+                                <li>Precificação dinâmica</li>
+                                <li>Análise de sentimento de reviews</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3>Consequências</h3>
+                            <ul>
+                                <li>Perdas financeiras diretas</li>
+                                <li>Danos à reputação da marca</li>
+                                <li>Perda de confiança dos clientes</li>
+                                <li>Custos de remediação</li>
+                                <li>Impactos regulatórios</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Exemplos Reais -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Exemplos Reais</h2>
+                    <div class="two-column">
+                        <div>
+                            <div class="slide-image">
+                                <img src="https://pplx-res.cloudinary.com/image/upload/v1754691430/pplx_project_search_images/223995f0dcf859e0145627317be8bd3f6a40181d.png" alt="Tecnologia de detecção de deepfakes">
+                            </div>
+                            <h3>Deepfakes em E-commerce</h3>
+                            <ul>
+                                <li>Falsificação de identidade em KYC</li>
+                                <li>Videos falsos de produtos</li>
+                                <li>Manipulação de depoimentos</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3>Casos Documentados</h3>
+                            <div class="attack-card">
+                                <h4>Manipulação de Sistemas de Detecção</h4>
+                                <p>Adversários conseguiram burlar sistemas anti-fraude adicionando ruído imperceptível a transações suspeitas.</p>
+                            </div>
+                            <div class="attack-card">
+                                <h4>Fraudes em Recomendação</h4>
+                                <p>Manipulação de algoritmos de recomendação para promover produtos específicos ou prejudicar concorrentes.</p>
+                            </div>
+                            <div class="attack-card">
+                                <h4>Ataques a Chatbots</h4>
+                                <p>Exploração de assistentes virtuais para extrair informações sensíveis ou realizar ações não autorizadas.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Estratégias de Defesa -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Estratégias de Defesa</h2>
+                    <div class="slide-image">
+                        <img src="https://pplx-res.cloudinary.com/image/upload/v1757356730/pplx_project_search_images/b70f2f0d661a88f60c734539ac24f37481b9b035.png" alt="Análise de segurança cibernética">
+                    </div>
+                    <div class="defense-grid">
+                        <div class="defense-item">
+                            <h4>🛡️ Treinamento Adversarial</h4>
+                            <p>Treinar modelo com exemplos adversariais para aumentar robustez</p>
+                        </div>
+                        <div class="defense-item">
+                            <h4>🔍 Detecção de Anomalias</h4>
+                            <p>Identificar padrões suspeitos em tempo real durante inferência</p>
+                        </div>
+                        <div class="defense-item">
+                            <h4>🧹 Sanitização de Dados</h4>
+                            <p>Limpar e validar dados de entrada antes do processamento</p>
+                        </div>
+                        <div class="defense-item">
+                            <h4>📊 Monitoramento Contínuo</h4>
+                            <p>Auditar comportamento do modelo e detectar drifts anômalos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Treinamento Adversarial -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Treinamento Adversarial</h2>
+                    <div class="slide-content">
+                        <h3>Conceito Principal</h3>
+                        <p>O treinamento adversarial é a <strong>principal técnica de defesa</strong>, onde o modelo é treinado simultaneamente com exemplos normais e adversariais.</p>
+                        
+                        <div class="two-column">
+                            <div>
+                                <h3>Como Funciona</h3>
+                                <ul>
+                                    <li>Gera exemplos adversariais durante treinamento</li>
+                                    <li>Otimiza modelo para resistir a perturbações</li>
+                                    <li>Cria "imunidade" contra ataques conhecidos</li>
+                                    <li>Melhora generalização do modelo</li>
+                                </ul>
+                                
+                                <h3>Vantagens</h3>
+                                <ul>
+                                    <li>Defesa proativa, não reativa</li>
+                                    <li>Integrada ao processo de treinamento</li>
+                                    <li>Melhora robustez geral do modelo</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3>Limitações</h3>
+                                <ul>
+                                    <li>Aumento significativo do tempo de treinamento</li>
+                                    <li>Possível degradação da acurácia em dados normais</li>
+                                    <li>Proteção limitada a ataques conhecidos</li>
+                                    <li>Requer expertise técnica avançada</li>
+                                </ul>
+                                
+                                <div class="highlight-box">
+                                    <h4>💡 Dica Prática</h4>
+                                    <p>Combine treinamento adversarial com outras técnicas para uma defesa em camadas mais efetiva.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: Desafios Atuais -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Desafios Atuais</h2>
+                    <div class="slide-content">
+                        <div class="highlight-box">
+                            <h4>⚔️ Corrida Armamentista</h4>
+                            <p>Atacantes e defensores estão em constante evolução, criando um ciclo interminável de ataques mais sofisticados e defesas mais robustas.</p>
+                        </div>
+                        
+                        <div class="two-column">
+                            <div>
+                                <h3>Desafios Técnicos</h3>
+                                <ul>
+                                    <li>Dificuldade em criar defesas universalmente robustas</li>
+                                    <li>Alto custo computacional das defesas</li>
+                                    <li>Trade-off entre segurança e performance</li>
+                                    <li>Evolução constante das técnicas de ataque</li>
+                                    <li>Transferibilidade entre diferentes arquiteturas</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3>Desafios Organizacionais</h3>
+                                <ul>
+                                    <li>Falta de conscientização sobre riscos</li>
+                                    <li>Escassez de profissionais especializados</li>
+                                    <li>Pressão por time-to-market</li>
+                                    <li>Custos de implementação de defesas</li>
+                                    <li>Complexidade de auditoria e validação</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <p style="font-style: italic; text-align: center; margin-top: var(--space-24); color: var(--color-text-secondary);">"A segurança não é um produto, é um processo" - Bruce Schneier</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: Recomendações Práticas -->
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Recomendações Práticas</h2>
+                    <div class="recommendations">
+                        <h3>📋 Lista de Ações para Empresas de E-commerce</h3>
+                        <div class="two-column">
+                            <div>
+                                <h4>Estratégicas</h4>
+                                <ul>
+                                    <li>Incluir ataques adversariais no modelo de ameaças</li>
+                                    <li>Estabelecer programa de segurança em IA</li>
+                                    <li>Investir em capacitação da equipe</li>
+                                    <li>Definir métricas de robustez do modelo</li>
+                                </ul>
+                                
+                                <h4>Técnicas</h4>
+                                <ul>
+                                    <li>Implementar treinamento adversarial</li>
+                                    <li>Usar diversidade nos dados de treinamento</li>
+                                    <li>Estabelecer monitoramento comportamental</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4>Operacionais</h4>
+                                <ul>
+                                    <li>Realizar testes de segurança periódicos</li>
+                                    <li>Evitar divulgar detalhes estatísticos do modelo</li>
+                                    <li>Implementar detecção de anomalias em produção</li>
+                                    <li>Manter logs detalhados para auditoria</li>
+                                </ul>
+                                
+                                <h4>Governança</h4>
+                                <ul>
+                                    <li>Definir políticas claras de resposta a incidentes</li>
+                                    <li>Estabelecer processo de atualização de modelos</li>
+                                    <li>Documentar decisões de arquitetura de segurança</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 13: Conclusões -->
+            <div class="slide">
+                <div class="slide-content center-content">
+                    <h2>Conclusões</h2>
+                    <div class="large-text">Principais Takeaways</div>
+                    <div class="two-column">
+                        <div>
+                            <h3>🎯 Pontos Essenciais</h3>
+                            <ul>
+                                <li>Ataques adversariais são uma <strong>ameaça real</strong> para sistemas de IA</li>
+                                <li>E-commerce é um <strong>alvo atrativo</strong> devido ao valor financeiro</li>
+                                <li>Defesas existem, mas requerem <strong>implementação cuidadosa</strong></li>
+                                <li>Segurança deve ser considerada desde o <strong>design do sistema</strong></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3>🚀 Próximos Passos</h3>
+                            <ul>
+                                <li>Avaliar vulnerabilidades dos modelos atuais</li>
+                                <li>Implementar programa de treinamento adversarial</li>
+                                <li>Estabelecer monitoramento contínuo</li>
+                                <li>Manter-se atualizado sobre novas ameaças</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="highlight-box">
+                        <h4>💡 Mensagem Final</h4>
+                        <p style="text-align: center; font-size: var(--font-size-lg);"><strong>A segurança em IA não é opcional - é fundamental para o futuro dos negócios digitais.</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 14: Perguntas e Discussão -->
+            <div class="slide">
+                <div class="slide-content center-content">
+                    <h1>Perguntas &amp; Discussão</h1>
+                    <div style="font-size: var(--font-size-4xl); margin: var(--space-32) 0; color: var(--color-primary);">❓</div>
+                    <p style="font-size: var(--font-size-2xl); color: var(--color-text-secondary);"></p>
+                    
+
+                    
+                    <div class="author-info">
+                        <p><strong>Obrigado pela atenção!</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-button" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> de <span id="totalSlides">14</span>
+        </div>
+        <button class="nav-button" id="nextBtn" onclick="changeSlide(1)">Próximo →</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('totalSlides').textContent = totalSlides;
+        
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+            
+            document.getElementById('currentSlide').textContent = index + 1;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === totalSlides - 1;
+        }
+        
+        function changeSlide(direction) {
+            const newIndex = currentSlideIndex + direction;
+            
+            if (newIndex >= 0 && newIndex < totalSlides) {
+                currentSlideIndex = newIndex;
+                showSlide(currentSlideIndex);
+            }
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === ' ') {
+                event.preventDefault();
+                changeSlide(1);
+            }
+        });
+        
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
